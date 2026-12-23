@@ -234,7 +234,7 @@ fn play_cues(mut commands: Commands, mut game: ResMut<Game>, bank: Res<AudioBank
             SoundCue::Ack => 0.55,
             SoundCue::SyncFail => 0.55,
             SoundCue::Paper => 0.48,
-            SoundCue::Footstep => 0.34,
+            SoundCue::Footstep => 0.15,
             SoundCue::Steam => 0.55,
             SoundCue::Beep => 0.40,
         };
@@ -695,21 +695,37 @@ fn synth_paper() -> Vec<f32> {
 }
 
 fn synth_footstep() -> Vec<f32> {
+    // Soft rubber sole on worn lino: a low body thump plus a short brushed
+    // scuff. No click and no high-frequency hiss.
     let mut rng = StdRng::seed_from_u64(0x5354_4550);
-    let dur = 0.2;
+    let dur = 0.24;
     let len = n(dur);
     let mut out = vec![0.0f32; len];
     let mut lp = 0.0f32;
+    let mut lp2 = 0.0f32;
+    let mut bp = 0.0f32;
     for (i, s) in out.iter_mut().enumerate() {
         let t = i as f32 / SAMPLE_RATE as f32;
         let white: f32 = rng.gen_range(-1.0..1.0);
-        lp += (white - lp) * 0.16;
-        let thump = (TAU * 82.0 * t).sin() * (-t / 0.045).exp() * 0.9;
-        let scuff = lp * (-t / 0.06).exp() * 0.5;
-        let click_heel = (TAU * 420.0 * t).sin() * (-t / 0.012).exp() * 0.22;
-        *s = (thump + scuff + click_heel) * (t / 0.004).min(1.0);
+        // Two-pole low-pass for the heavy body of the step.
+        lp += (white - lp) * 0.045;
+        lp2 += (lp - lp2) * 0.06;
+        // Soft band-limited mid for the sole scuff.
+        bp += (white - bp) * 0.10;
+        let body_env = (1.0 - (-t / 0.004).exp()) * (-t / 0.060).exp();
+        let pitch = 62.0 - 14.0 * (t / 0.09).min(1.0);
+        let thump = (TAU * pitch * t).sin() * body_env * 0.78
+            + (TAU * pitch * 2.0 * t).sin() * body_env * 0.14;
+        let scuff_env = (1.0 - (-t / 0.014).exp()) * (-t / 0.080).exp();
+        let scuff = (lp2 * 1.6 + bp * 0.08) * scuff_env * 0.32;
+        *s = thump + scuff;
     }
-    normalize(&mut out, 0.62);
+    let fade = n(0.03);
+    for k in 0..fade {
+        let g = 1.0 - k as f32 / fade as f32;
+        out[len - 1 - k] *= g;
+    }
+    normalize(&mut out, 0.42);
     out
 }
 

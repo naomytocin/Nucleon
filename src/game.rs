@@ -555,7 +555,7 @@ pub struct Player {
 impl Default for Player {
     fn default() -> Self {
         Self {
-            pos: Vec3::new(0.0, 0.0, 2.40),
+            pos: Vec3::new(0.0, 0.0, 2.60),
             yaw: 0.0,
             pitch: -0.035,
             vel: Vec2::ZERO,
@@ -1376,14 +1376,14 @@ pub fn static_alarm_like_mask() -> u32 {
 
 /// Curved operator console bank: five desk segments on an arc around the
 /// operator. Must agree with `scene::build_consoles`.
-pub const CONSOLE_PIVOT: (f32, f32) = (0.0, 1.3);
-pub const CONSOLE_RADIUS: f32 = 4.65;
-pub const CONSOLE_ANGLES_DEG: [f32; 5] = [-50.0, -25.0, 0.0, 25.0, 50.0];
+pub const CONSOLE_PIVOT: (f32, f32) = (0.0, 0.9);
+pub const CONSOLE_RADIUS: f32 = 4.8;
+pub const CONSOLE_ANGLES_DEG: [f32; 5] = [-52.0, -26.0, 0.0, 26.0, 52.0];
 /// Half width and half depth of one desk segment [m].
-pub const CONSOLE_SEG_HW: f32 = 1.03;
-pub const CONSOLE_SEG_HD: f32 = 0.44;
+pub const CONSOLE_SEG_HW: f32 = 1.10;
+pub const CONSOLE_SEG_HD: f32 = 0.42;
 /// Top surface of the desk [m].
-pub const DESK_TOP_Y: f32 = 1.135;
+pub const DESK_TOP_Y: f32 = 1.0;
 
 /// Center (x, z) and yaw of console segment `i` (0 = far left, 4 = far right).
 pub fn console_seg_xform(i: usize) -> (Vec3, f32) {
@@ -1415,12 +1415,12 @@ pub fn station_to_world(station: Station, local: Vec3) -> Vec3 {
 }
 
 pub fn az5_world_pos() -> Vec3 {
-    seg_to_world(0, Vec3::new(0.52, 1.20, 0.20))
+    seg_to_world(0, Vec3::new(0.50, 1.09, 0.02))
 }
 
 /// Center of the station's OPEN button on the desk face.
 pub fn station_focus_pos(station: Station) -> Vec3 {
-    station_to_world(station, Vec3::new(-0.62, 1.19, 0.17))
+    station_to_world(station, Vec3::new(-0.62, 1.05, 0.17))
 }
 
 pub struct WorldTarget {
@@ -1436,64 +1436,64 @@ pub fn world_targets() -> Vec<WorldTarget> {
         WorldTarget {
             kind: FocusKind::Az5,
             pos: az5_world_pos(),
-            radius: 0.14,
-            max_dist: 4.8,
+            radius: 0.17,
+            max_dist: 5.2,
             prompt: "PRESS AZ-5 SCRAM",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Siur),
             pos: station_focus_pos(Station::Siur),
-            radius: 0.40,
-            max_dist: 5.0,
+            radius: 0.42,
+            max_dist: 5.2,
             prompt: "OPEN SIUR · REACTOR & RODS",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Coolant),
             pos: station_focus_pos(Station::Coolant),
-            radius: 0.40,
-            max_dist: 5.0,
+            radius: 0.42,
+            max_dist: 5.2,
             prompt: "OPEN COOLANT · PUMPS & FEEDWATER",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Siut),
             pos: station_focus_pos(Station::Siut),
-            radius: 0.40,
-            max_dist: 5.0,
+            radius: 0.42,
+            max_dist: 5.2,
             prompt: "OPEN SIUT · TURBINE & GRID",
         },
         WorldTarget {
             kind: FocusKind::Clipboard,
             pos: Vec3::new(6.2, 1.02, -0.4),
             radius: 0.22,
-            max_dist: 5.5,
+            max_dist: 6.0,
             prompt: "READ START-UP CHECKLIST",
         },
         WorldTarget {
             kind: FocusKind::DoorLeft,
-            pos: Vec3::new(-9.44, 1.32, -2.4),
+            pos: Vec3::new(-10.88, 1.32, -2.4),
             radius: 0.95,
-            max_dist: 7.5,
+            max_dist: 8.0,
             prompt: "TRY LEFT BLAST DOOR",
         },
         WorldTarget {
             kind: FocusKind::DoorRight,
-            pos: Vec3::new(9.44, 1.32, 2.8),
+            pos: Vec3::new(10.88, 1.32, 2.8),
             radius: 0.95,
-            max_dist: 7.5,
+            max_dist: 8.0,
             prompt: "TRY RIGHT BLAST DOOR",
         },
         WorldTarget {
             kind: FocusKind::Window,
-            pos: Vec3::new(9.42, 2.22, -2.0),
+            pos: Vec3::new(10.92, 2.22, -2.0),
             radius: 1.1,
-            max_dist: 7.5,
+            max_dist: 8.0,
             prompt: "LOOK OUT AT THE TURBINE HALL",
         },
         WorldTarget {
             kind: FocusKind::NoticeBoard,
-            pos: Vec3::new(-9.42, 2.10, 0.90),
+            pos: Vec3::new(-10.92, 2.10, 0.90),
             radius: 1.0,
-            max_dist: 7.5,
+            max_dist: 8.0,
             prompt: "READ NOTICE BOARD & OPERATOR'S CARD",
         },
     ]
@@ -1535,8 +1535,8 @@ pub fn focus_targets() -> Vec<WorldTarget> {
 pub const PLAYER_RADIUS: f32 = 0.36;
 
 /// Room inner half width, inner back and front wall z.
-pub const ROOM_HALF_W: f32 = 9.5;
-pub const ROOM_BACK_Z: f32 = -5.0;
+pub const ROOM_HALF_W: f32 = 11.0;
+pub const ROOM_BACK_Z: f32 = -6.0;
 pub const ROOM_FRONT_Z: f32 = 6.0;
 /// Clamp a proposed foot position against the room, the curved console bank
 /// and its props.
@@ -1568,7 +1568,7 @@ pub fn resolve_player_position(old: Vec3, desired: Vec3) -> Vec3 {
     }
     // Chairs, the side table, the waste bin and the workbench.
     let obstacles = [
-        (-0.45f32, 1.05f32, 0.50f32),
+        (0.35f32, -2.55f32, 0.50f32),
         (4.95, 0.35, 0.50),
         (6.20, -0.40, 0.62),
         (5.0, -3.0, 0.28),
