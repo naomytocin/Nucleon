@@ -166,17 +166,30 @@ def png_bytes(rgba, size):
 
 
 def ico_bytes(images):
-    """images: list of (size, png). Writes a PNG-compressed ICO."""
-    header = struct.pack("<HHH", 0, 1, len(images))
+    """images: list of (size, rgba). Writes a classic 32-bit BMP ICO (NSIS-compatible)."""
+    blobs = []
+    for size, rgba in images:
+        header = struct.pack(
+            "<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, size * size * 4, 0, 0, 0, 0
+        )
+        xor = bytearray()
+        for y in range(size - 1, -1, -1):
+            row = rgba[y * size * 4 : (y + 1) * size * 4]
+            for x in range(size):
+                r, g, b, a = row[x * 4 : x * 4 + 4]
+                xor += bytes((b, g, r, a))
+        mask_row = ((size + 31) // 32) * 4
+        blobs.append(header + bytes(xor) + bytes(mask_row * size))
+    out_header = struct.pack("<HHH", 0, 1, len(images))
     offset = 6 + 16 * len(images)
     entries = b""
     data = b""
-    for size, png in images:
+    for (size, _), blob in zip(images, blobs):
         wh = 0 if size >= 256 else size
-        entries += struct.pack("<BBBBHHII", wh, wh, 0, 0, 1, 32, len(png), offset)
-        offset += len(png)
-        data += png
-    return header + entries + data
+        entries += struct.pack("<BBBBHHII", wh, wh, 0, 0, 1, 32, len(blob), offset)
+        offset += len(blob)
+        data += blob
+    return out_header + entries + data
 
 
 def main():
@@ -189,7 +202,7 @@ def main():
     with open(os.path.join(assets, "icon.png"), "wb") as f:
         f.write(pngs[512])
     with open(os.path.join(assets, "icon.ico"), "wb") as f:
-        f.write(ico_bytes([(s, pngs[s]) for s in (16, 32, 48, 256)]))
+        f.write(ico_bytes([(s, downsample(master, BIG, s)) for s in (16, 32, 48, 64)]))
     print("wrote assets/icon.png, assets/icon.ico")
 
     if sys.platform == "darwin" and shutil.which("iconutil"):
