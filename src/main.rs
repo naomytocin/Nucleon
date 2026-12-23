@@ -7,6 +7,7 @@
 mod audio;
 mod game;
 mod gfx;
+mod panels;
 mod scene;
 mod sim;
 mod ui;
@@ -14,7 +15,6 @@ mod ui;
 use std::f32::consts::{PI, TAU};
 
 use bevy::input::mouse::MouseMotion;
-use bevy::pbr::DefaultOpaqueRendererMethod;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use bevy::window::{CursorGrabMode, PrimaryWindow, WindowResolution};
@@ -84,14 +84,13 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: format!("NUCLEON v{} — RBMK-1000 Control Room", env!("CARGO_PKG_VERSION")),
+                title: format!("Nucleon v{} — RBMK-1000 Control Room", env!("CARGO_PKG_VERSION")),
                 resolution: WindowResolution::new(1440.0, 900.0),
                 ..default()
             }),
             ..default()
         }))
         .insert_resource(ClearColor(Color::srgb(0.006, 0.007, 0.009)))
-        .insert_resource(DefaultOpaqueRendererMethod::deferred())
         .insert_resource(AmbientLight {
             color: Color::srgb(0.60, 0.64, 0.72),
             brightness: 54.0,

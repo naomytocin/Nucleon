@@ -406,7 +406,7 @@ impl Default for Settings {
             master: 0.80,
             sensitivity: 1.0,
             fov: 68.0,
-            quality: 2,
+            quality: 1,
             exposure: 0.0,
             bloom: 1.0,
         }
@@ -1374,34 +1374,53 @@ pub fn static_alarm_like_mask() -> u32 {
 // World-space interaction points (must agree with scene.rs placement)
 // ===========================================================================
 
-/// Transform of the sloped console surface.
-pub fn console_transform() -> Transform {
-    Transform::from_xyz(0.0, 1.20, -4.02).with_rotation(Quat::from_rotation_x(0.36))
+/// Curved operator console bank: five desk segments on an arc around the
+/// operator. Must agree with `scene::build_consoles`.
+pub const CONSOLE_PIVOT: (f32, f32) = (0.0, 1.3);
+pub const CONSOLE_RADIUS: f32 = 4.65;
+pub const CONSOLE_ANGLES_DEG: [f32; 5] = [-50.0, -25.0, 0.0, 25.0, 50.0];
+/// Half width and half depth of one desk segment [m].
+pub const CONSOLE_SEG_HW: f32 = 1.03;
+pub const CONSOLE_SEG_HD: f32 = 0.44;
+/// Top surface of the desk [m].
+pub const DESK_TOP_Y: f32 = 1.135;
+
+/// Center (x, z) and yaw of console segment `i` (0 = far left, 4 = far right).
+pub fn console_seg_xform(i: usize) -> (Vec3, f32) {
+    let a = CONSOLE_ANGLES_DEG[i.min(4)].to_radians();
+    let x = CONSOLE_PIVOT.0 + CONSOLE_RADIUS * a.sin();
+    let z = CONSOLE_PIVOT.1 - CONSOLE_RADIUS * a.cos();
+    (Vec3::new(x, 0.0, z), -a)
 }
 
-pub fn console_to_world(local: Vec3) -> Vec3 {
-    console_transform().transform_point(local)
+/// Segment index that carries a station: SIUR left, COOLANT centre, SIUT right.
+pub fn station_seg_index(station: Station) -> usize {
+    match station {
+        Station::Siur => 1,
+        Station::Coolant => 2,
+        Station::Siut => 3,
+    }
 }
 
-/// Position of a point on a station pad. Pad-local X/Y/Z where Y is the top of
-/// the pad face (away from the operator) and Z is out of the panel.
-pub fn pad_to_world(station: Station, local: Vec3) -> Vec3 {
-    let (x, z) = match station {
-        Station::Siur => (-3.05, 0.24),
-        Station::Coolant => (0.0, 0.24),
-        Station::Siut => (3.05, 0.24),
-    };
-    let root = Transform::from_xyz(x, 0.082, z).with_rotation(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2));
-    let console_local = root.transform_point(local);
-    console_to_world(console_local)
+/// Transform a point in segment-local space (+X right along the desk, +Y up,
+/// +Z toward the operator) into world space.
+pub fn seg_to_world(seg: usize, local: Vec3) -> Vec3 {
+    let (c, yaw) = console_seg_xform(seg);
+    let (s, co) = yaw.sin_cos();
+    c + Vec3::new(local.x * co + local.z * s, local.y, -local.x * s + local.z * co)
+}
+
+pub fn station_to_world(station: Station, local: Vec3) -> Vec3 {
+    seg_to_world(station_seg_index(station), local)
 }
 
 pub fn az5_world_pos() -> Vec3 {
-    pad_to_world(Station::Siur, Vec3::new(-0.93, -0.015, 0.11))
+    seg_to_world(0, Vec3::new(0.52, 1.20, 0.20))
 }
 
+/// Center of the station's OPEN button on the desk face.
 pub fn station_focus_pos(station: Station) -> Vec3 {
-    pad_to_world(station, Vec3::new(0.18, -0.02, 0.07))
+    station_to_world(station, Vec3::new(-0.62, 1.19, 0.17))
 }
 
 pub struct WorldTarget {
@@ -1417,34 +1436,34 @@ pub fn world_targets() -> Vec<WorldTarget> {
         WorldTarget {
             kind: FocusKind::Az5,
             pos: az5_world_pos(),
-            radius: 0.13,
-            max_dist: 4.6,
+            radius: 0.14,
+            max_dist: 4.8,
             prompt: "PRESS AZ-5 SCRAM",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Siur),
             pos: station_focus_pos(Station::Siur),
-            radius: 0.44,
-            max_dist: 4.6,
+            radius: 0.40,
+            max_dist: 5.0,
             prompt: "OPEN SIUR · REACTOR & RODS",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Coolant),
             pos: station_focus_pos(Station::Coolant),
-            radius: 0.46,
-            max_dist: 4.6,
+            radius: 0.40,
+            max_dist: 5.0,
             prompt: "OPEN COOLANT · PUMPS & FEEDWATER",
         },
         WorldTarget {
             kind: FocusKind::Station(Station::Siut),
             pos: station_focus_pos(Station::Siut),
-            radius: 0.44,
-            max_dist: 4.6,
+            radius: 0.40,
+            max_dist: 5.0,
             prompt: "OPEN SIUT · TURBINE & GRID",
         },
         WorldTarget {
             kind: FocusKind::Clipboard,
-            pos: Vec3::new(-1.45, 1.00, -2.55),
+            pos: Vec3::new(6.2, 1.02, -0.4),
             radius: 0.22,
             max_dist: 5.5,
             prompt: "READ START-UP CHECKLIST",
@@ -1519,39 +1538,50 @@ pub const PLAYER_RADIUS: f32 = 0.36;
 pub const ROOM_HALF_W: f32 = 9.5;
 pub const ROOM_BACK_Z: f32 = -5.0;
 pub const ROOM_FRONT_Z: f32 = 6.0;
-/// Console front face z and half width. The player can walk right up to it.
-pub const CONSOLE_FRONT_Z: f32 = -3.66;
-pub const CONSOLE_HALF_W: f32 = 4.52;
-
-/// Clamp a proposed foot position against the room, the console and its props.
+/// Clamp a proposed foot position against the room, the curved console bank
+/// and its props.
 pub fn resolve_player_position(old: Vec3, desired: Vec3) -> Vec3 {
     let r = PLAYER_RADIUS;
     let mut x = desired.x.clamp(-ROOM_HALF_W + r, ROOM_HALF_W - r);
     let mut z = desired.z.clamp(ROOM_BACK_Z + 0.5, ROOM_FRONT_Z - 0.42);
-    // Operator console: a solid block in front of the operator. Walk around its ends.
-    if x.abs() < CONSOLE_HALF_W + r && z < CONSOLE_FRONT_Z + r {
-        let overlap_x = CONSOLE_HALF_W + r - x.abs();
-        let overlap_z = CONSOLE_FRONT_Z + r - z;
-        if z > -4.0 || overlap_z <= overlap_x {
-            z = CONSOLE_FRONT_Z + r;
-        } else {
-            x = (CONSOLE_HALF_W + r) * if x < 0.0 { -1.0 } else { 1.0 };
+    // Curved console bank: push out of each desk segment (oriented box).
+    for i in 0..5usize {
+        let (c, yaw) = console_seg_xform(i);
+        let (s, co) = yaw.sin_cos();
+        let dx = x - c.x;
+        let dz = z - c.z;
+        let lx = dx * co - dz * s;
+        let lz = dx * s + dz * co;
+        let hw = CONSOLE_SEG_HW + r;
+        let hd = CONSOLE_SEG_HD + r;
+        if lx.abs() < hw && lz.abs() < hd {
+            let ox = hw - lx.abs();
+            let oz = hd - lz.abs();
+            let (nx, nz) = if ox < oz {
+                (if lx < 0.0 { -hw } else { hw }, lz)
+            } else {
+                (lx, if lz < 0.0 { -hd } else { hd })
+            };
+            x = c.x + nx * co + nz * s;
+            z = c.z - nx * s + nz * co;
         }
     }
-    // Two old chairs parked near the desk ends and the side table.
+    // Chairs, the side table, the waste bin and the workbench.
     let obstacles = [
-        (-5.30f32, -2.90f32, 0.55f32),
-        (5.30, -2.90, 0.55),
-        (-1.45, -2.55, 0.55),
+        (-0.45f32, 1.05f32, 0.50f32),
+        (4.95, 0.35, 0.50),
+        (6.20, -0.40, 0.62),
+        (5.0, -3.0, 0.28),
+        (0.0, 5.45, 1.15),
     ];
-    for (ox, oz, r) in obstacles {
+    for (ox, oz, rr) in obstacles {
         let dx = x - ox;
         let dz = z - oz;
         let d2 = dx * dx + dz * dz;
-        if d2 < r * r {
+        if d2 < rr * rr {
             let d = d2.sqrt().max(0.001);
-            x = ox + dx / d * r;
-            z = oz + dz / d * r;
+            x = ox + dx / d * rr;
+            z = oz + dz / d * rr;
         }
     }
     let _ = old;

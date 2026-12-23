@@ -1,8 +1,8 @@
 [package]
 name = "nucleon"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
-description = "NUCLEON — a 3D RBMK-1000 control room simulator in Rust"
+description = "Nucleon — a 3D RBMK-1000 control room simulator in Rust"
 license = "MIT"
 
 [dependencies]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build NUCLEON.app and a DMG from a release binary.
+# Build Nucleon.app and a DMG from a release binary.
 #   packaging/macos/bundle.sh <binary> <version> <output-dir> [VARIANT]
 # The binary must already be a thin or universal Mach-O executable.
 set -euo pipefail
@@ -10,7 +10,7 @@ OUT_DIR="$3"
 VARIANT="${4:-macos-universal}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
-APP="$OUT_DIR/NUCLEON.app"
+APP="$OUT_DIR/Nucleon.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/nucleon"
@@ -25,11 +25,11 @@ codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
 STAGE="$OUT_DIR/dmg-stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/NUCLEON.app"
+cp -R "$APP" "$STAGE/Nucleon.app"
 ln -s /Applications "$STAGE/Applications"
 
-DMG="$OUT_DIR/NUCLEON-$VERSION-$VARIANT.dmg"
+DMG="$OUT_DIR/Nucleon-$VERSION-$VARIANT.dmg"
 rm -f "$DMG"
-hdiutil create -volname "NUCLEON $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "Nucleon $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$STAGE"
 echo "built $APP and $DMG"

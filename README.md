@@ -1,8 +1,6 @@
-# NUCLEON
+# Nucleon
 
-A first-person 3D RBMK-1000 control room simulator, written in Rust with Bevy.
-You stand at the operator's console of an aged Soviet reactor hall: every dial,
-switch, alarm tile and valve answers to a real plant physics model.
+A first-person 3D RBMK-1000 control room simulator in Rust (Bevy 0.16).
 
 ## Download
 
@@ -10,66 +8,46 @@ Get the latest release from [Releases](https://github.com/naomytocin/nucleon/rel
 
 | Platform | File |
 |---|---|
-| macOS 11+ (Apple silicon and Intel) | `NUCLEON-<version>-macos-universal.dmg` |
-| Linux x86_64 | `NUCLEON-<version>-linux-x86_64.AppImage` |
-| Windows x64 | `NUCLEON-<version>-windows-x64-setup.exe` (or the portable `.zip`) |
+| macOS 11+ (Apple silicon and Intel) | `Nucleon-<version>-macos-universal.dmg` |
+| Linux x86_64 | `Nucleon-<version>-linux-x86_64.AppImage` |
+| Windows x64 | `Nucleon-<version>-windows-x64-setup.exe` (or `Nucleon-<version>-windows-x64-portable.zip`) |
 
-## What you do
+## Features
 
-- **10-step guided tutorial** from cold shutdown to first power.
-- **8 scenarios**: cold start, hot standby, full power, load follow, MCP trip,
-  turbine trip, loss of feedwater, and a 1986-configuration xenon transient.
-- **Three operator stations** (F1 reactor, F2 coolant, F3 turbine) plus the
-  main console, an alarm annunciator, and a telemetry bar.
-- **Controls**: `WASD` move, mouse look, `E` interact, `F1`-`F3` stations,
+- 10-step guided tutorial from cold shutdown to first power.
+- 8 scenarios: cold start, hot standby, full power, load follow, MCP trip,
+  turbine trip, loss of feedwater, 1986 xenon transient.
+- Three operator stations (F1 reactor, F2 coolant, F3 turbine), the main
+  console, alarm annunciators and a telemetry HUD.
+- Controls: `WASD` move, mouse look, `E` interact, `F1`-`F3` stations,
   `X` acknowledge, `1`-`4` time clock, `Space` hold, `Esc` pause.
 
-## Tech
+## Physics
 
-### Physics (ported from the NucleonWeb engine, ~2,900 lines of Rust)
+Ported from the NucleonWeb engine (about 2,900 lines of Rust):
 
-- **Point kinetics**: 6 delayed neutron groups, prompt jump, RK4 integration
-  with sub-steps down to 8.3 ms; 3-group decay heat.
-- **Reactivity budget**: Doppler (fuel), positive void coefficient with power
-  gain, graphite temperature, coolant temperature, xenon-135/iodine-135 with
-  burnout (the iodine pit), and excess reactivity.
-- **Control rods**: 4 groups (RR, AR, AZ, USP). S-curve worth, graphite
-  displacer tip effect (positive scram), drive speeds, automatic AR-2
-  regulator, ORM margin.
-- **Thermal-hydraulics**: 4-node coolant channel, slip-correlated void model,
-  saturated steam/water tables, drum separators, 8 main circulation pumps,
-  4 feedwater pumps, BRU-K bypass, deaerator, condenser.
-- **Turbogenerators**: 2 x 500 MW units with shaft inertia, governor valves,
-  synchronisation window, breaker load rejection, overspeed trip, vacuum.
-- **Protections and scenarios**: automatic AZ-5 trips, interlocks, alarm
-  bits, two parameter sets (retrofitted and legacy 1986).
-- Deterministic `f64` state; 20 physics tests cover startup, scram, the
-  positive scram spike, the iodine pit and reproducibility.
+- Point kinetics with 6 delayed neutron groups, decay heat, Doppler, void,
+  graphite and coolant reactivity, xenon-135/iodine-135 poisoning.
+- Control rods in 4 groups (RR, AR, AZ, USP), graphite displacer tip effect,
+  AR-2 regulator, ORM margin.
+- 4-node coolant channels, drum separators, 8 MCPs, 4 feedwater pumps,
+  BRU-K bypass, deaerator, condenser.
+- 2 x 500 MW turbogenerators with governor, synchronisation window, breaker
+  load rejection, overspeed trip and vacuum.
+- Automatic AZ-5 trips, interlocks, alarms, retrofitted and legacy parameter
+  sets. Deterministic `f64` state; 20 physics tests.
 
-### Graphics (Bevy 0.16 PBR, deferred renderer)
+## Graphics and audio
 
-- Full control room built in code: desks, panels, mimic board, gauges, doors,
-  windows, ceiling lights, props.
-- **Procedural materials**: every texture, normal map, dial face, poster and
-  sign is painted into RGBA buffers at startup (fBm noise, height-to-normal).
-  No bitmap art files.
-- **Post-processing**: HDR bloom, FXAA, Tony McMapface tonemapping, SSAO,
-  screen-space reflections, shadows; quality presets LOW to ULTRA.
-- Live settings for quality, exposure, bloom and FOV. No hardware ray tracing.
-
-### Audio (no audio files)
-
-- Every sound is synthesised into 16-bit 44.1 kHz PCM at startup.
-- Six looping beds (mains hum, ventilation, coolant roar, turbine whine, alarm
-  horn, klaxon) mixed live from plant telemetry.
-- Cues for switches, relays, footsteps, alarms and the AZ-5 scram.
-
-### Game and interface
-
-- First-person movement with collision, interaction raycast and focus prompts.
-- HUD, station screens, tutorial bar, pause menu, settings, operator's card.
-- All UI drawn with Bevy UI from code; fonts embedded (IBM Plex Mono, Barlow
-  Condensed, SIL OFL). Settings save between runs as a plain text file.
+- All art is procedural: the control room, curved console bank, panoramic mimic
+  wall, reactor core map, dials, signs and textures are built in code at startup.
+- Forward PBR renderer with HDR bloom, FXAA, Tony McMapface tonemapping and
+  shadows. Quality presets LOW to ULTRA control bloom, shadows and MSAA.
+  No hardware ray tracing.
+- All audio is synthesised at startup: loop beds and cues mixed from telemetry.
+- Fonts are embedded (IBM Plex Mono, Barlow Condensed, SIL OFL).
+- Settings (quality, exposure, bloom, FOV, sensitivity, master volume) save
+  between runs in a plain text file.
 
 ## Build
 
@@ -78,9 +56,18 @@ cargo build --release
 cargo test            # physics checks
 ```
 
-Versioning follows SemVer in `Cargo.toml`. A push of a `vX.Y.Z` tag builds
-macOS (universal DMG), Linux (AppImage) and Windows (setup EXE + portable ZIP)
-and publishes a GitHub release. Packaging files live in `packaging/`.
+## Release
+
+```sh
+packaging/release.sh 1.1.0
+```
+
+The script bumps `Cargo.toml`, commits, tags `v1.1.0`, pushes `main` and the
+tag, builds the universal macOS binary and DMG locally, installs
+`~/Applications/Nucleon.app`, and creates the GitHub release with the DMG.
+GitHub Actions then adds the Linux AppImage and Windows installer to the same
+release. A tag push alone also triggers the workflow (macOS job on a GitHub
+runner is best-effort and does not block the release).
 
 ## License
 

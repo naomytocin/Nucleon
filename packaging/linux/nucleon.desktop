@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=NUCLEON
+Name=Nucleon
 Comment=RBMK-1000 control room simulator
 Exec=nucleon
 Icon=nucleon

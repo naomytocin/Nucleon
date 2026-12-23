@@ -966,8 +966,8 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
-                padding: UiRect::axes(Val::Px(20.0), Val::Px(7.0)),
-                column_gap: Val::Px(12.0),
+                padding: UiRect::axes(Val::Px(16.0), Val::Px(7.0)),
+                column_gap: Val::Px(10.0),
                 border: UiRect::bottom(Val::Px(1.0)),
                 ..default()
             },
@@ -983,7 +983,7 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
     let brand_row = node(commands, left, gap(row(), 9.0));
     let mark = node(commands, brand_row, size(Node::default(), Val::Px(5.0), Val::Px(21.0)));
     commands.entity(mark).insert(BackgroundColor(orange()));
-    label(commands, brand_row, a, "NUCLEON", 24.0, Face::CondBold, ink());
+    label(commands, brand_row, a, "Nucleon", 26.0, Face::CondBold, ink());
     let tag = box_node(
         commands,
         brand_row,
@@ -1012,19 +1012,19 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
     );
 
     // ---- Centre: key telemetry chips ---------------------------------------
-    let centre = node(commands, bar, gap(row(), 20.0));
-    let chips: [(&str, &str, UiVal, Color); 6] = [
-        ("THERMAL", "MW", UiVal::HudThermal, ink()),
-        ("ELECTRIC", "MW", UiVal::HudElec, ink()),
-        ("DRUM PRESS", "MPa", UiVal::HudDrumP, ink()),
-        ("DRUM LEVEL", "m", UiVal::HudDrumL, ink()),
-        ("CORE FLOW", "kg/s", UiVal::HudFlow, ink()),
-        ("ORM", "rods", UiVal::HudOrm, amber()),
+    let centre = node(commands, bar, gap(row(), 15.0));
+    let chips: [(&str, UiVal, Color); 6] = [
+        ("THERMAL MW", UiVal::HudThermal, ink()),
+        ("ELECTRIC MW", UiVal::HudElec, ink()),
+        ("DRUM PRESS", UiVal::HudDrumP, ink()),
+        ("DRUM LVL m", UiVal::HudDrumL, ink()),
+        ("FLOW kg/s", UiVal::HudFlow, ink()),
+        ("ORM rods", UiVal::HudOrm, amber()),
     ];
-    for (cap, _, val, color) in chips {
+    for (cap, val, color) in chips {
         let c = node(commands, centre, gap(col(), 0.0));
         caption(commands, c, a, cap);
-        dyn_label(commands, c, a, "—", 17.5, Face::MonoBold, color, val);
+        dyn_label(commands, c, a, "—", 15.5, Face::MonoBold, color, val);
     }
 
     // ---- Right: clock, ack, stations, pause --------------------------------
@@ -1039,7 +1039,7 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
     );
     let r1 = node(commands, right, gap(row(), 4.0));
     let hold_active = game.time_scale <= 0.0;
-    button(commands, r1, a, Btn::toggle("HOLD", ToggleHold, hold_active, amber()).h(26.0, 10.5).pad_x(8.0));
+    button(commands, r1, a, Btn::toggle("HOLD", ToggleHold, hold_active, amber()).h(26.0, 10.0).pad_x(6.0));
     for s in [1u32, 2, 5, 10] {
         let active = (game.time_scale - s as f64).abs() < 0.01;
         button(
@@ -1047,11 +1047,11 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
             r1,
             a,
             Btn::toggle(format!("{}×", s), SetClock(s), active, orange())
-                .h(26.0, 10.5)
-                .pad_x(8.0),
+                .h(26.0, 10.0)
+                .pad_x(6.0),
         );
     }
-    let mut ack = Btn::new("ACK  [X]", Ack).h(26.0, 11.0).pad_x(11.0);
+    let mut ack = Btn::new("ACK [X]", Ack).h(26.0, 10.0).pad_x(8.0);
     ack.bg = with_alpha(amber(), 0.92);
     ack.hover = Color::srgb(1.0, 0.82, 0.44);
     ack.press = Color::srgb(0.78, 0.56, 0.20);
@@ -1069,13 +1069,13 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
             r2,
             a,
             Btn::toggle(format!("F{} {}", i + 1, st.short()), OpenStation(*st), active, col)
-                .h(24.0, 10.0)
-                .pad_x(8.0),
+                .h(24.0, 9.0)
+                .pad_x(6.0),
         );
     }
-    button(commands, r2, a, Btn::new("HUD", ToggleHud).h(24.0, 10.0).pad_x(8.0));
+    button(commands, r2, a, Btn::new("HUD", ToggleHud).h(24.0, 9.0).pad_x(6.0));
     if matches!(game.mode, AppMode::Playing) {
-        button(commands, r2, a, Btn::new("MENU", Pause).h(24.0, 10.0).pad_x(8.0));
+        button(commands, r2, a, Btn::new("MENU", Pause).h(24.0, 9.0).pad_x(6.0));
     }
 }
 
@@ -1373,7 +1373,7 @@ fn build_menu_home(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &
     let kicker = node(commands, left, gap(row(), 10.0));
     let mark = node(commands, kicker, size(Node::default(), Val::Px(30.0), Val::Px(3.0)));
     commands.entity(mark).insert(BackgroundColor(orange()));
-    label(commands, kicker, a, "NUCLEON WORKS · UNIT 4 · SHIFT C", 12.0, Face::MonoBold, orange());
+    label(commands, kicker, a, "Nucleon Works · Unit 4 · Shift C", 12.0, Face::MonoBold, orange());
 
     // Title.
     let title = node(
@@ -1386,7 +1386,7 @@ fn build_menu_home(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &
             n
         },
     );
-    let t1 = label(commands, title, a, "NUCLEON", 150.0, Face::CondBold, ink());
+    let t1 = label(commands, title, a, "Nucleon", 146.0, Face::CondBold, ink());
     commands.entity(t1).insert(Node {
         margin: UiRect::new(Val::Px(0.0), Val::Px(0.0), Val::Px(-18.0), Val::Px(0.0)),
         ..default()
@@ -1488,7 +1488,7 @@ fn build_menu_home(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &
         footer,
         a,
         &format!(
-            "NUCLEON v{} · Reactor simulation ported from NucleonWeb · procedural textures, models and audio in pure Rust",
+            "Nucleon v{} · Reactor simulation ported from NucleonWeb · procedural textures, models and audio in pure Rust",
             env!("CARGO_PKG_VERSION")
         ),
         10.5,
@@ -1831,7 +1831,7 @@ fn build_settings(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &G
         commands,
         root,
         a,
-        "Rendering: Bevy deferred PBR on Metal, HDR bloom, FXAA, Tony McMapface tonemapping. SSAO, screen-space reflections and shadows follow the quality preset. No hardware ray tracing. Settings are saved for the next run.",
+        "Rendering: Bevy PBR, HDR bloom, FXAA, Tony McMapface tonemapping and dynamic shadows. Higher presets add shadowed lights and MSAA. No hardware ray tracing. Settings are saved for the next run.",
         11.5,
         Face::Mono,
         faint(),

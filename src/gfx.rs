@@ -1059,6 +1059,6 @@ pub fn make_clock_face(fonts: &Fonts, size: u32, seed: u32) -> Image {
         let txt = if i == 0 { "12".to_string() } else { format!("{}", i) };
         c.text(fonts, &txt, tx, ty, r * 0.15, FontKind::MonoBold, [34, 32, 28, 255], Align::Center, 0.0);
     }
-    c.text(fonts, "NUCLEON WORKS", cx, cy + r * 0.34, r * 0.095, FontKind::MonoBold, [84, 74, 58, 255], Align::Center, r * 0.018);
+    c.text(fonts, "Nucleon Works", cx, cy + r * 0.34, r * 0.095, FontKind::MonoBold, [84, 74, 58, 255], Align::Center, r * 0.018);
     image_srgb(&c, false)
 }

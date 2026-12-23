@@ -5,9 +5,9 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleDisplayName</key>
-    <string>NUCLEON</string>
+    <string>Nucleon</string>
     <key>CFBundleName</key>
-    <string>NUCLEON</string>
+    <string>Nucleon</string>
     <key>CFBundleExecutable</key>
     <string>nucleon</string>
     <key>CFBundleIdentifier</key>

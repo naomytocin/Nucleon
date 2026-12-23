@@ -32,7 +32,7 @@ jobs:
           else
             echo "release=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "NUCLEON version $version"
+          echo "Nucleon version $version"
 
   linux:
     needs: version
@@ -67,7 +67,7 @@ jobs:
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x /tmp/appimagetool.AppImage
           ARCH=x86_64 /tmp/appimagetool.AppImage --appimage-extract-and-run --no-appstream \
-            "$APPDIR" "dist/NUCLEON-$VERSION-linux-x86_64.AppImage"
+            "$APPDIR" "dist/Nucleon-$VERSION-linux-x86_64.AppImage"
           ls -lh dist
       - uses: actions/upload-artifact@v4
         with:
@@ -126,25 +126,24 @@ jobs:
           New-Item -ItemType Directory -Force -Path target\portable\NUCLEON | Out-Null
           Copy-Item target\release\nucleon.exe target\portable\NUCLEON\nucleon.exe
           Copy-Item README.md, LICENSE target\portable\NUCLEON\
-          Compress-Archive -Path target\portable\NUCLEON\* -DestinationPath "dist\NUCLEON-$env:VERSION-windows-x64-portable.zip" -Force
+          Compress-Archive -Path target\portable\NUCLEON\* -DestinationPath "dist\Nucleon-$env:VERSION-windows-x64-portable.zip" -Force
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
           path: dist/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-portable
-          path: dist/*.zip
 
   release:
     needs: [version, linux, macos, windows]
-    if: needs.version.outputs.release == 'true'
+    # Publish whatever artefacts exist; the macOS CI job is best-effort
+    # (the DMG is normally built locally and uploaded by packaging/release.sh).
+    if: always() && needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: '*'
           merge-multiple: true
       - name: Create GitHub release
         env:
@@ -153,12 +152,15 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          ls -lh dist
+          shopt -s nullglob
+          files=(dist/*)
+          ls -lh "${files[@]}"
+          if [ ${#files[@]} -eq 0 ]; then echo "no artefacts to upload" >&2; exit 1; fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" dist/* \
+            gh release create "$TAG" "${files[@]}" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "NUCLEON $TAG" \
+              --title "Nucleon $TAG" \
               --generate-notes
           fi
