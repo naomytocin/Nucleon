@@ -10,6 +10,10 @@ OUT_DIR="$3"
 VARIANT="${4:-macos-universal}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
+# Keep hdiutil temp files inside the project volume; the system volume may be full.
+export TMPDIR="$ROOT/target/tmp"
+mkdir -p "$TMPDIR"
+
 APP="$OUT_DIR/Nucleon.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
