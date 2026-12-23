@@ -134,10 +134,11 @@ jobs:
           path: dist/*
 
   release:
-    needs: [version, linux, macos, windows]
-    # Publish whatever artefacts exist; the macOS CI job is best-effort
-    # (the DMG is normally built locally and uploaded by packaging/release.sh).
-    if: always() && needs.version.outputs.release == 'true'
+    # The macOS runner pool is often short on capacity; do not wait for it.
+    # Linux + Windows artefacts publish at once, and packaging/release.sh
+    # (or a later macOS job) supplies the DMG.
+    needs: [version, linux, windows]
+    if: always() && needs.version.outputs.release == 'true' && (needs.linux.result == 'success' || needs.windows.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
