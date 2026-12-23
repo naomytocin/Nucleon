@@ -932,7 +932,7 @@ fn rebuild_ui(
                 build_hud(&mut commands, layer, &a, &game);
             }
             if game.tutorial.active {
-                build_tutorial(&mut commands, layer, &a, &game);
+                build_tutorial(&mut commands, layer, &a, &game, false);
             }
         }
         AppMode::Station(station) => {
@@ -940,6 +940,10 @@ fn rebuild_ui(
                 build_hud(&mut commands, layer, &a, &game);
             }
             build_station(&mut commands, layer, &a, &game, station);
+            // Keep the tour step visible above the station dock.
+            if game.tutorial.active {
+                build_tutorial(&mut commands, layer, &a, &game, true);
+            }
         }
         AppMode::Paused(page) => build_pause_page(&mut commands, layer, &a, &game, page),
     }
@@ -1079,14 +1083,17 @@ fn build_hud(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) 
 // Tutorial bar
 // ===========================================================================
 
-fn build_tutorial(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game) {
+fn build_tutorial(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &Game, top: bool) {
     let wrap = node(
         commands,
         layer,
         Node {
             position_type: PositionType::Absolute,
             left: Val::Px(0.0),
-            bottom: Val::Px(16.0),
+            // Station screens cover the bottom of the view, so the bar moves
+            // under the HUD there.
+            top: if top { Val::Px(86.0) } else { Val::Auto },
+            bottom: if top { Val::Auto } else { Val::Px(16.0) },
             width: Val::Percent(100.0),
             display: Display::Flex,
             justify_content: JustifyContent::Center,
@@ -1821,7 +1828,7 @@ fn build_settings(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &G
         commands,
         root,
         a,
-        "Rendering: Bevy deferred PBR on Metal, HDR bloom, FXAA, Tony McMapface tonemapping. SSAO, screen-space reflections and shadows follow the quality preset. No hardware ray tracing.",
+        "Rendering: Bevy deferred PBR on Metal, HDR bloom, FXAA, Tony McMapface tonemapping. SSAO, screen-space reflections and shadows follow the quality preset. No hardware ray tracing. Settings are saved for the next run.",
         11.5,
         Face::Mono,
         faint(),

@@ -317,6 +317,87 @@ impl Settings {
     pub fn quality_name(&self) -> &'static str {
         QUALITY_NAMES[(self.quality as usize).min(QUALITY_NAMES.len() - 1)]
     }
+
+    /// Path of the small text file that keeps settings between runs.
+    fn path() -> Option<std::path::PathBuf> {
+        let base = if cfg!(target_os = "windows") {
+            std::env::var_os("APPDATA").map(std::path::PathBuf::from)
+        } else if cfg!(target_os = "macos") {
+            std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join("Library/Application Support"))
+        } else {
+            std::env::var_os("XDG_CONFIG_HOME")
+                .map(std::path::PathBuf::from)
+                .or_else(|| std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".config")))
+        };
+        base.map(|b| b.join("nucleon").join("settings.txt"))
+    }
+
+    /// Load saved settings. Missing or bad values fall back to the defaults.
+    pub fn load() -> Self {
+        let mut s = Self::default();
+        let Some(path) = Self::path() else {
+            return s;
+        };
+        let Ok(text) = std::fs::read_to_string(path) else {
+            return s;
+        };
+        for line in text.lines() {
+            let Some((key, val)) = line.split_once('=') else {
+                continue;
+            };
+            let val = val.trim();
+            match key.trim() {
+                "master" => {
+                    if let Ok(v) = val.parse::<f32>() {
+                        s.master = v.clamp(0.0, 1.0);
+                    }
+                }
+                "sensitivity" => {
+                    if let Ok(v) = val.parse::<f32>() {
+                        s.sensitivity = v.clamp(0.3, 2.5);
+                    }
+                }
+                "fov" => {
+                    if let Ok(v) = val.parse::<f32>() {
+                        s.fov = v.clamp(55.0, 85.0);
+                    }
+                }
+                "quality" => {
+                    if let Ok(v) = val.parse::<i32>() {
+                        s.quality = v.clamp(0, 3) as u8;
+                    }
+                }
+                "exposure" => {
+                    if let Ok(v) = val.parse::<f32>() {
+                        s.exposure = v.clamp(-2.0, 2.0);
+                    }
+                }
+                "bloom" => {
+                    if let Ok(v) = val.parse::<f32>() {
+                        s.bloom = v.clamp(0.0, 2.0);
+                    }
+                }
+                _ => {}
+            }
+        }
+        s
+    }
+
+    /// Write settings to disk. Errors are ignored: the game still runs with
+    /// the values held in memory.
+    pub fn save(&self) {
+        let Some(path) = Self::path() else {
+            return;
+        };
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let text = format!(
+            "master={:.3}\nsensitivity={:.3}\nfov={:.2}\nquality={}\nexposure={:.3}\nbloom={:.3}\n",
+            self.master, self.sensitivity, self.fov, self.quality, self.exposure, self.bloom
+        );
+        let _ = std::fs::write(path, text);
+    }
 }
 
 impl Default for Settings {
@@ -414,7 +495,7 @@ pub const TUTORIAL_STEPS: [TutorialDef; 10] = [
     },
     TutorialDef {
         instruction: "Raise a governor valve above 10%.",
-        hint: "Set GVP 1 above 10%. From here you can run the full cold-start procedure on the operator's card.",
+        hint: "Set GVP 1 above 10% with the + button: each press adds 2%, so six presses from zero. From here you can run the full cold-start procedure on the operator's card.",
         target: "SIUT · GVP 1–2",
         check: TutorialCheck::Gvp,
     },
@@ -558,7 +639,7 @@ impl Game {
             tutorial: TutorialRun::off(),
             ack_tick: 0,
             speed_tick: 0,
-            settings: Settings::default(),
+            settings: Settings::load(),
             ui_revision: 0,
             hud_visible: true,
             sync_phase_deg: 0.0,
@@ -1140,6 +1221,7 @@ impl Game {
                     }
                 }
                 self.push_cue(SoundCue::Click);
+                self.settings.save();
                 self.touch_ui();
             }
         }
