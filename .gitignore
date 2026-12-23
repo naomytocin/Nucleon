@@ -1,0 +1,11 @@
+# Rust
+/target
+**/*.rs.bk
+*.profraw
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/

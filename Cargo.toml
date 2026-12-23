@@ -1,0 +1,48 @@
+[package]
+name = "nucleon"
+version = "1.0.0"
+edition = "2021"
+description = "NUCLEON — a 3D RBMK-1000 control room simulator in Rust"
+license = "MIT"
+
+[dependencies]
+bevy = { version = "0.16.1", default-features = false, features = [
+    "std",
+    "async_executor",
+    "bevy_asset",
+    "bevy_audio",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_log",
+    "bevy_pbr",
+    "bevy_picking",
+    "bevy_render",
+    "bevy_sprite",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_ui_picking_backend",
+    "bevy_window",
+    "bevy_winit",
+    "default_font",
+    "hdr",
+    "ktx2",
+    "multi_threaded",
+    "png",
+    "smaa_luts",
+    "tonemapping_luts",
+    "wav",
+    "zstd",
+] }
+fontdue = "0.9"
+rand = "0.8"
+
+[profile.dev]
+opt-level = 2
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
