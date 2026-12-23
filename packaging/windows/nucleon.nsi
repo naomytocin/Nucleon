@@ -1,5 +1,6 @@
 ; NSIS installer for NUCLEON (per-user install, no admin rights needed).
-; Build from the repository root:  makensis /DVERSION=1.0.0 packaging\windows\nucleon.nsi
+; Paths are relative to this script folder. Build from anywhere:
+;   makensis /DVERSION=1.0.0 packaging\windows\nucleon.nsi
 
 Unicode True
 !ifndef VERSION
@@ -8,11 +9,11 @@ Unicode True
 
 Name "NUCLEON"
 Caption "NUCLEON ${VERSION} Setup"
-OutFile "dist\NUCLEON-${VERSION}-windows-x64-setup.exe"
+OutFile "..\..\dist\NUCLEON-${VERSION}-windows-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\NUCLEON"
 RequestExecutionLevel user
-Icon "assets\icon.ico"
-UninstallIcon "assets\icon.ico"
+Icon "..\..\assets\icon.ico"
+UninstallIcon "..\..\assets\icon.ico"
 
 Page directory
 Page instfiles
@@ -20,9 +21,9 @@ UninstPage instfiles
 
 Section "NUCLEON"
   SetOutPath "$INSTDIR"
-  File "target\release\nucleon.exe"
-  File "README.md"
-  File "LICENSE"
+  File "..\..\target\release\nucleon.exe"
+  File "..\..\README.md"
+  File "..\..\LICENSE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
   CreateShortcut "$DESKTOP\NUCLEON.lnk" "$INSTDIR\nucleon.exe" "" "$INSTDIR\nucleon.exe" 0
