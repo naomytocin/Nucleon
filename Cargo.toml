@@ -31,6 +31,8 @@ bevy = { version = "0.16.1", default-features = false, features = [
     "smaa_luts",
     "tonemapping_luts",
     "wav",
+    "x11",
+    "wayland",
     "zstd",
 ] }
 fontdue = "0.9"
