@@ -112,13 +112,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build --release --locked
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
       - name: Package installer and portable zip
         shell: pwsh
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          & "C:\Program Files (x86)\NSIS\makensis.exe" "/DVERSION=$env:VERSION" packaging\windows\nucleon.nsi
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { $nsis = (Get-Command makensis.exe).Source }
+          & $nsis "/DVERSION=$env:VERSION" packaging\windows\nucleon.nsi
           New-Item -ItemType Directory -Force -Path target\portable\NUCLEON | Out-Null
           Copy-Item target\release\nucleon.exe target\portable\NUCLEON\nucleon.exe
           Copy-Item README.md, LICENSE target\portable\NUCLEON\
