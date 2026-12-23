@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NUCLEON
+Comment=RBMK-1000 control room simulator
+Exec=nucleon
+Icon=nucleon
+Categories=Game;Simulation;
+Terminal=false

@@ -1487,7 +1487,10 @@ fn build_menu_home(commands: &mut Commands, layer: Entity, a: &UiAssets, game: &
         commands,
         footer,
         a,
-        "Reactor simulation ported from NucleonWeb · procedural textures, models and audio in pure Rust",
+        &format!(
+            "NUCLEON v{} · Reactor simulation ported from NucleonWeb · procedural textures, models and audio in pure Rust",
+            env!("CARGO_PKG_VERSION")
+        ),
         10.5,
         Face::Mono,
         faint(),

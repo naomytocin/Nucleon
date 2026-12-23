@@ -9,3 +9,6 @@
 # Editors
 .idea/
 .vscode/
+
+# Release output
+/dist

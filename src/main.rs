@@ -84,7 +84,7 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
-                title: "NUCLEON — RBMK-1000 Control Room".into(),
+                title: format!("NUCLEON v{} — RBMK-1000 Control Room", env!("CARGO_PKG_VERSION")),
                 resolution: WindowResolution::new(1440.0, 900.0),
                 ..default()
             }),
